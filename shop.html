@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es-CO" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malas decisiones · Tienda — BLASI</title>
+<meta name="description" content="Compra maquillaje y belleza en BLASI. Filtra por categoría, marca, tono y precio.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css"><link rel="stylesheet" href="styles/base.css"><link rel="stylesheet" href="styles/commerce.css">
+</head>
+<body>
+<main id="main" class="wrap">
+  <section class="page-hero shop-head">
+    <div>
+      <p class="label muted" data-crumb>Malas decisiones · Tienda</p>
+      <h1 data-title>Malas decisiones. <em>Todo lo que te mereces.</em></h1>
+    </div>
+    <p class="muted" data-count aria-live="polite"></p>
+  </section>
+
+  <div class="shop-layout">
+    <form class="filters" data-filters aria-label="Filtros" onsubmit="return false">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="label">Filtrar</p>
+        <button type="button" class="text-btn" data-clear>Limpiar</button>
+        <button type="button" class="icon-btn filters-close" data-close-filters aria-label="Cerrar filtros">✕</button>
+      </div>
+      <div class="field"><label for="f-q">Buscar</label><input class="input" id="f-q" name="q" type="search" placeholder="Rímel, gloss, Relaciones tóxicas…"></div>
+      <fieldset class="f-group" data-group="cat"><legend>Categoría</legend></fieldset>
+      <fieldset class="f-group" data-group="brand"><legend>Marca</legend></fieldset>
+      <fieldset class="f-group"><legend>Tono</legend><div class="tone-opts" data-group="tone"></div></fieldset>
+      <fieldset class="f-group"><legend>Precio máximo</legend>
+        <input type="range" name="max" min="0" step="1000" data-price aria-describedby="price-out">
+        <div class="range-row"><span>$0</span><output id="price-out" data-price-out></output></div>
+      </fieldset>
+      <fieldset class="f-group"><legend>Disponibilidad</legend>
+        <label class="f-check"><input type="checkbox" name="stock" value="1"> Solo disponibles</label>
+      </fieldset>
+      <button type="button" class="btn filters-close" data-close-filters>Ver resultados</button>
+    </form>
+
+    <section aria-label="Productos">
+      <div class="toolbar">
+        <div class="active-filters" data-active></div>
+        <div style="display:flex;gap:.6rem;align-items:center">
+          <button type="button" class="btn btn--ghost filters-toggle" data-open-filters style="min-height:42px">Filtros</button>
+          <label for="sort" class="sr-only">Ordenar</label>
+          <select id="sort" class="select" data-sort>
+            <option value="featured">Destacados</option>
+            <option value="new">Novedades</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+      </div>
+      <div class="p-grid" data-grid aria-busy="true"></div>
+    </section>
+  </div>
+  <div style="height:var(--s-9)"></div>
+</main>
+<div data-footer></div>
+<script type="module" src="components/commerce/shop.js"></script>
+</body>
+</html>

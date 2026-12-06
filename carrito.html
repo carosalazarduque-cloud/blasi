@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es-CO" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis decisiones financieras · Carrito — BLASI</title>
+<meta name="description" content="Tu carrito de compras en BLASI.">
+<meta name="robots" content="noindex"><!-- desarrollo: quitar al publicar -->
+<link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css"><link rel="stylesheet" href="styles/base.css"><link rel="stylesheet" href="styles/commerce.css"><link rel="stylesheet" href="styles/pages.css">
+</head>
+<body class="page">
+<main id="main">
+  <section class="page-hero wrap">
+    <p class="label muted reveal">Carrito</p>
+    <h1 class="page-title" data-split><span class="split-line" style="--i:0"><span>Mis decisiones</span></span><span class="split-line" style="--i:1"><span><span class="accent">financieras.</span></span></span></h1>
+  </section>
+<section class="wrap cart-page">
+  <div class="cart-layout">
+    <div data-cart-lines aria-live="polite"></div>
+    <aside class="summary" data-cart-summary aria-label="Resumen"></aside>
+  </div>
+</section>
+</main>
+<div data-footer></div>
+<script type="module" src="components/commerce/cart-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* BLASI — Design tokens (Brief V2)
+   Confirmados por la fundadora: --brand #641D35 y --ivory #F4EFE6.
+   Propuestos en el brief V2 (pendientes de aprobación puntual): white, butter, blush, ink, Manrope + Inter.
+   Proporción orientativa: 65 % marfil/blanco · 30 % borgoña · ≤ 5 % acentos.
+   Sin dorado, sin gradientes decorativos, sin colores adicionales salvo colores reales de producto. */
+:root {
+  /* Color — sistema V2 */
+  --brand: #641D35;   /* logo, CTA principal, escenas inmersivas */
+  --ivory: #F4EFE6;   /* fondo editorial y texto sobre borgoña */
+  --white: #FFFFFF;   /* catálogo y espacios limpios */
+  --butter: #F1E6AE;  /* acento ocasional (texto oscuro encima) */
+  --blush: #E8D6D5;   /* acento ocasional en escenas y campañas */
+  --ink: #302820;     /* texto sobre fondos claros */
+
+  /* Derivados funcionales (mezclas de los tokens, no colores nuevos) */
+  --ivory-2: color-mix(in srgb, var(--ivory) 90%, var(--ink));
+  --brand-deep: color-mix(in srgb, var(--brand) 82%, #000);
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --line-on-brand: color-mix(in srgb, var(--ivory) 22%, transparent);
+  --danger: var(--brand);
+  --ok: #3E6B4A; /* solo indicador de stock; acompaña siempre a texto */
+
+  /* Alias de compatibilidad con componentes existentes */
+  --porcelain: var(--ivory); --porcelain-2: var(--ivory-2); --graphite: var(--ink);
+  --lilac: var(--blush); --lilac-ink: var(--brand); --silver: var(--blush); --mauve: var(--brand);
+  --chrome: var(--brand);
+
+  /* Tipografía — Manrope (titulares 500–700) + Inter (cuerpo/UI 400–600), ambas OFL */
+  --font-display: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label: var(--font-ui);
+  --font-wordmark: 'Manrope', system-ui, sans-serif;
+
+  --display: clamp(2.5rem, 7vw, 7rem);          /* 40 → 112 px */
+  --fs-hero: clamp(2.75rem, 7.4vw, 7rem);
+  --fs-h1: clamp(2.25rem, 5.6vw, 5.5rem);
+  --fs-h2: clamp(2rem, 4.4vw, 4.25rem);
+  --fs-h3: clamp(1.35rem, 2vw, 1.75rem);
+  --fs-body: clamp(1rem, .96rem + .2vw, 1.125rem); /* 16 → 18 px */
+  --fs-small: .875rem;
+  --fs-label: .75rem;
+  --lh-display: .98;
+  --tracking-display: -.04em;
+
+  /* Espaciado */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 9rem;
+  --gutter: clamp(20px, 4vw, 72px);
+  --max: 1600px;
+  --header-h: 80px;
+
+  /* Forma: radios grandes solo para escenas y etiquetas */
+  --radius-scene: 24px;
+  --r-sm: 6px; --r-md: 12px; --r-lg: var(--radius-scene); --r-xl: var(--radius-scene); --r-pill: 999px;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --t-micro: .2s;           /* microinteracciones 150–250 ms */
+  --t-fast: .2s; --t-med: .45s; --t-slow: .8s;
+  --t-line: .8s;            /* reveal por líneas 0.6–0.9 s */
+  --stagger: .09s;          /* 0.06–0.12 s */
+
+  --shadow-1: 0 1px 2px rgba(48, 40, 32, .06);
+  --shadow-2: 0 24px 60px -30px rgba(48, 40, 32, .35);
+}
+@media (max-width: 760px) { :root { --header-h: 64px; } }
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-micro: 0s; --t-fast: 0s; --t-med: 0s; --t-slow: 0s; --t-line: 0s; --stagger: 0s; }
+}

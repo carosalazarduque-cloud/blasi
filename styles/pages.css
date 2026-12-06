@@ -1,0 +1,44 @@
+/* BLASI — páginas de contenido (Nosotros, Contacto, FAQ, políticas, bolsa, 404) */
+.page-title { font-size: clamp(3rem, 9vw, 9rem); line-height: .92; letter-spacing: -.05em; font-weight: 600; }
+.page-sub { margin-top: var(--s-5); max-width: 46ch; opacity: .8; }
+
+/* Bloques pendientes: visibles a propósito para no publicar texto inventado */
+.ph-block { display: grid; gap: .75rem; justify-items: start; padding: var(--s-5); border-radius: var(--radius-scene); background: var(--white); max-width: 68ch; margin-bottom: var(--s-7); }
+.ph-block p { font-size: .95rem; }
+.legal { padding-bottom: clamp(4rem, 10vw, 8rem); }
+.legal .prose h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: -.02em; }
+.faq { max-width: 68ch; }
+.faq summary { font-family: var(--font-display); font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; letter-spacing: -.02em; padding-block: 1.4rem; }
+
+/* Nosotros */
+.story-page { display: grid; gap: clamp(3rem, 8vw, 7rem); padding-bottom: clamp(4rem, 10vw, 9rem); }
+.big-quote { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.9rem, 4.2vw, 4rem); line-height: 1.05; letter-spacing: -.035em; max-width: 22ch; }
+.story-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) clamp(2rem, 6vw, 6rem); max-width: 1100px; margin-left: auto; font-size: 1.1rem; }
+.story-cols p:nth-child(2) { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; align-self: center; }
+@media (max-width: 760px) { .story-cols { grid-template-columns: 1fr; } }
+.story-belief { padding-block: clamp(5rem, 12vw, 11rem); }
+.story-belief .wrap { display: grid; gap: var(--s-6); justify-items: start; }
+.belief-text { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.2rem, 5.4vw, 5.6rem); line-height: 1; letter-spacing: -.045em; max-width: 20ch; }
+.belief-sub { max-width: 46ch; opacity: .85; }
+[data-scrub] .scrub-w { opacity: .16; transition: opacity .35s; }
+[data-scrub] .scrub-w.on { opacity: 1; }
+html.reduced [data-scrub] .scrub-w { opacity: 1; }
+
+/* Contacto */
+.contact { padding-bottom: clamp(4rem, 10vw, 8rem); }
+.contact-list { list-style: none; border-top: 1px solid var(--line); margin-bottom: var(--s-7); }
+.contact-list li { display: grid; grid-template-columns: 60px 1fr auto; gap: var(--s-5); align-items: center; padding-block: var(--s-5); border-bottom: 1px solid var(--line); }
+.contact-list b { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 600; letter-spacing: -.03em; }
+
+/* Bolsa */
+.cart-page { padding-bottom: clamp(4rem, 10vw, 8rem); }
+.cart-empty { display: grid; gap: var(--s-5); justify-items: start; padding-block: var(--s-7); }
+.cart-empty .display { font-size: clamp(1.8rem, 3.6vw, 3rem); max-width: 18ch; }
+.cart-line .text-btn { margin-top: .6rem; }
+.summary { box-shadow: none; border-radius: var(--radius-scene); }
+
+/* 404 */
+.nf { min-height: calc(100svh - var(--header-h)); display: grid; align-content: center; gap: var(--s-6); padding-block: var(--s-8); }
+.nf-title { font-size: clamp(3.2rem, 11vw, 11rem); line-height: .9; letter-spacing: -.05em; }
+.nf-ctas { display: flex; gap: var(--s-5); align-items: center; flex-wrap: wrap; }
+@media (max-width: 600px) { .nf-title { font-size: clamp(2.4rem, 11.5vw, 3.4rem); } }

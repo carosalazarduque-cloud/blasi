@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es-CO" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLASI — Seriously beautiful. Never boring.</title>
+<meta name="description" content="BLASI: maquillaje y belleza con personalidad. Productos que te encantan, precios que tienen sentido y una experiencia en la que puedes confiar.">
+<meta name="theme-color" content="#F4EFE6">
+<meta property="og:title" content="BLASI — Seriously beautiful. Never boring.">
+<meta property="og:description" content="Una ocurrencia familiar se convirtió en una marca de belleza con personalidad.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex"><!-- desarrollo: quitar al publicar -->
+<link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/commerce.css">
+<link rel="stylesheet" href="styles/home.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="home">
+
+<!-- Canvas WebGL único, fijo detrás del DOM (decorativo). -->
+<div class="stage" data-stage aria-hidden="true"></div>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-top">
+      <h1 id="hero-title" class="hero-title" data-split>
+        <span class="split-line" style="--i:0"><span>Seriously beautiful.</span></span>
+        <span class="split-line" style="--i:1"><span class="accent">Never boring.</span></span>
+      </h1>
+      <div class="hero-side reveal">
+        <p class="hero-micro">Maquillaje y belleza con personalidad. Productos que te encantan, precios que tienen sentido.</p>
+        <div class="hero-ctas">
+          <a class="btn btn--stack" href="shop.html" data-cursor="Tienda"><span class="btn-t">Tomar malas decisiones <span class="arrow" aria-hidden="true">→</span></span><span class="btn-k">Explorar maquillaje</span></a>
+          <a class="link-arrow" href="nosotros.html">La culpable de todo <span class="muted">· Nosotros</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="scene-frame" data-scene-frame>
+        <!-- Fallback estático (sin WebGL). Se oculta cuando el motor 3D está activo. -->
+        <svg class="scene-fallback" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="1600" height="900" fill="#641D35"/>
+          <g transform="translate(800 450)">
+            <path d="M0-250C150-250 262-150 262 8C262 160 150 262 -6 262C-160 262 -262 150 -262 0C-262-150 -150-250 0-250Z" fill="#7D2845"/>
+            <path d="M-40-230C60-238 170-170 200-60C120-140 20-170-90-150C-140-140-120-224-40-230Z" fill="#E8D6D5" opacity=".35"/>
+            <ellipse cx="-110" cy="-140" rx="56" ry="26" transform="rotate(-32 -110 -140)" fill="#F4EFE6" opacity=".55"/>
+          </g>
+        </svg>
+      </div>
+      <div class="scene-meta" aria-hidden="true">
+        <span>+</span><span>+</span><span class="scroll-cue">Desliza para explorar</span><span>+</span><span>+</span>
+      </div>
+    </div>
+  </section>
+
+<!-- Pista de la transición: la escena se expande, el pigmento se vuelve labial y aparece el Momento BLASI -->
+<div class="scene-track" data-scene-track>
+  <div class="track-sticky">
+    <aside class="moment-card" aria-labelledby="moment-title" data-moment>
+      <p class="label moment-kicker">Momento BLASI</p>
+      <h2 id="moment-title" class="moment-title">
+        <span class="mw" style="--i:0">Tu</span> <span class="mw" style="--i:1">ex</span> <span class="mw" style="--i:2">te</span> <span class="mw" style="--i:3">falla,</span><br>
+        <span class="mw accent" style="--i:4">BLASI</span> <span class="mw accent" style="--i:5">no.</span>
+      </h2>
+      <button class="btn moment-cta" type="button" data-open-xp aria-haspopup="dialog">Comprobarlo <span class="arrow" aria-hidden="true">→</span></button>
+    </aside>
+  </div>
+</div>
+
+  <!-- MANIFIESTO -->
+  <section class="manifesto brand-bg" aria-labelledby="manifesto-title" data-manifesto>
+    <div class="wrap manifesto-grid">
+      <p class="label manifesto-kicker reveal">Manifiesto</p>
+      <h2 id="manifesto-title" class="manifesto-title" data-split>
+        <span class="split-line" style="--i:0"><span>Nos tomamos la belleza</span></span>
+        <span class="split-line" style="--i:1"><span>en serio.</span></span>
+        <span class="split-line indent" style="--i:2"><span class="accent">A nosotras mismas,</span></span>
+        <span class="split-line indent" style="--i:3"><span class="accent">no tanto.</span></span>
+      </h2>
+      <div class="manifesto-side reveal">
+        <p>Lujo sin pretensiones. Productos que te encantan, precios justos y una experiencia en la que siempre puedas confiar.</p>
+        <a class="btn btn--light btn--stack" href="shop.html"><span class="btn-t">Malas decisiones <span class="arrow" aria-hidden="true">→</span></span><span class="btn-k">Ver la tienda</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="after-hero">
+    <section class="section categories" aria-labelledby="cat-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="cat-title">¿Cuál es tu <span class="accent">problema de hoy?</span></h2>
+          <p class="muted small reveal"><span class="ph-badge">Categorías por confirmar con el catálogo real</span></p>
+        </div>
+        <ol class="cat-list" data-categories role="list"></ol>
+        <div class="cat-preview" data-cat-preview aria-hidden="true"><div class="cp-media"></div><span class="cp-flag">Foto real pendiente</span></div>
+      </div>
+    </section>
+
+    <section class="section new-in" aria-labelledby="new-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="new-title">Lo nuevo, <span class="accent">sin rodeos.</span></h2>
+          <a class="link-arrow reveal" href="shop.html?sort=new">Ver todo →</a>
+        </div>
+        <div class="p-grid" data-new-grid></div>
+      </div>
+    </section>
+
+    <section class="section story" aria-labelledby="story-title">
+      <div class="wrap story-grid">
+        <p class="label reveal">Nuestra historia</p>
+        <h2 id="story-title" class="story-title" data-scrub>Todo comenzó con una ocurrencia <span class="accent">de mi papá.</span></h2>
+        <div class="story-body reveal">
+          <p>En mi familia siempre hemos tenido una manera un poco peculiar de demostrarnos cariño: inventándonos apodos, haciendo chistes y convirtiendo los momentos más cotidianos en recuerdos inolvidables.</p>
+          <p>De ahí nace <b>BLASI</b>. No del significado literal de una palabra, sino del cariño, la complicidad y la libertad de ser nosotros mismos.</p>
+          <a class="btn btn--ghost" href="nosotros.html">Leer la historia completa <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section trust" aria-labelledby="trust-title">
+      <div class="wrap">
+        <h2 id="trust-title" class="trust-title">Nos tomamos tu pedido en serio. <span class="accent">Nuestros chistes, no tanto.</span></h2>
+        <ul class="trust-list" role="list">
+          <li class="reveal"><span class="t-num">01</span><b>Envíos</b><span class="muted">Cobertura, tiempos y costos.</span><span class="ph-badge">Por confirmar</span><a href="envios.html" class="link-arrow">Ver</a></li>
+          <li class="reveal"><span class="t-num">02</span><b>Pagos</b><span class="muted">Medios de pago y seguridad del checkout.</span><span class="ph-badge">Por confirmar</span><a href="faq.html" class="link-arrow">Ver</a></li>
+          <li class="reveal"><span class="t-num">03</span><b>Atención</b><span class="muted">Canales y horarios.</span><span class="ph-badge">Por confirmar</span><a href="contacto.html" class="link-arrow">Ver</a></li>
+          <li class="reveal"><span class="t-num">04</span><b>Devoluciones</b><span class="muted">Condiciones claras, sin letra pequeña.</span><span class="ph-badge">Por confirmar</span><a href="devoluciones.html" class="link-arrow">Ver</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div data-footer></div>
+<script type="module" src="components/experience/home.js"></script>
+</body>
+</html>
