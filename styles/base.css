@@ -113,6 +113,10 @@ em { font-style: normal; }                 /* sin itálicas decorativas: énfasi
 }
 .mobile-menu nav a small { font-family: var(--font-ui); font-size: .8rem; letter-spacing: 0; font-weight: 500; opacity: .6; }
 .mobile-menu nav a:hover { color: var(--blush); }
+/* BLASI PLAY: misma estructura y animación, diferenciado en amarillo mantequilla */
+.mobile-menu nav a.m-play { color: var(--butter); }
+.mobile-menu nav a.m-play:hover { color: var(--ivory); }
+.mobile-menu nav a.m-play .m-k { text-transform: none; letter-spacing: .01em; font-size: .8125rem; }
 .mobile-menu .foot { margin-top: var(--s-7); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: .875rem; opacity: .75; }
 
 /* ---------- Botones ---------- */

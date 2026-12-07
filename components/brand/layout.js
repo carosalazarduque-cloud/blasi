@@ -50,7 +50,7 @@ function headerHTML() {
   ${CONFIG.devMode ? '<p class="demo-flag" role="note">Demo · productos y políticas de ejemplo</p>' : ''}
   <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú">
     <div class="top"><span class="wordmark">BLASI</span><button class="pill pill--brand" style="background:var(--ivory);color:var(--brand)" type="button" data-close-menu aria-label="Cerrar menú">Cerrar ${ICON.close}</button></div>
-    <nav aria-label="Menú completo">${MENU.map((n, i) => `<a href="${n.href}"><small>${String(i + 1).padStart(2, '0')}</small><span class="m-t">${n.title}<em class="m-k">${n.label}</em></span></a>`).join('')}</nav>
+    <nav aria-label="Menú completo">${MENU.map((n, i) => `<a href="${n.href}"${n.openPlay ? ` data-open-play="${n.openPlay}"` : ''}${n.accent ? ` class="${n.accent}"` : ''}><small>${String(i + 1).padStart(2, '0')}</small><span class="m-t">${n.title}<em class="m-k">${n.label}</em></span></a>`).join('')}</nav>
     <div class="foot"><span>${CONFIG.slogan}</span><span>Tu ex te falla, BLASI no.</span></div>
   </div>
   <div class="search-overlay" role="dialog" aria-modal="true" aria-label="Buscar productos" hidden>
@@ -92,7 +92,7 @@ function footerHTML() {
         </div>
         <div><h3>${NAV.shop.title} · ${NAV.shop.label}</h3><ul><li><a href="shop.html">Todo</a></li>${['labiales', 'bases', 'sombras', 'pestaninas', 'skincare'].map((id) => { const c = categoryById(id); return `<li><a href="shop.html?cat=${id}">${c.title.charAt(0) + c.title.slice(1).toLowerCase()} <span class="muted">· ${c.label}</span></a></li>`; }).join('')}</ul></div>
         <div><h3>Ayuda</h3><ul><li><a href="envios.html">Envíos</a></li><li><a href="devoluciones.html">Devoluciones</a></li><li><a href="faq.html">${NAV.faq.title} <span class="muted">· ${NAV.faq.label}</span></a></li><li><a href="contacto.html">${NAV.contact.title} <span class="muted">· ${NAV.contact.label}</span></a></li></ul></div>
-        <div><h3>BLASI</h3><ul><li><a href="nosotros.html">${NAV.about.title} <span class="muted">· ${NAV.about.label}</span></a></li><li><a href="${NAV.play.href}">${NAV.play.title} <span class="muted">· Juego</span></a></li>${social}</ul></div>
+        <div><h3>BLASI</h3><ul><li><a href="nosotros.html">${NAV.about.title} <span class="muted">· ${NAV.about.label}</span></a></li><li><a href="${NAV.play.href}">BLASI PLAY <span class="muted">· Juego</span></a></li>${social}</ul></div>
       </div>
       <div class="footer-mark" aria-hidden="true">BLASI</div>
       <div class="footer-legal">
@@ -337,5 +337,5 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (menu.classList.contains('open')) setMenu(false);
   import('../play/game.js').then((m) => m.openGame({ origin: b.dataset.openPlay || 'link' })).catch(() => { location.href = 'play.html'; });
-});
+}, true); // captura: va antes que la transición de página, que ignora los clics ya atendidos
 import('../play/popup.js').catch(() => { /* sin pop-up: el sitio sigue igual */ });
