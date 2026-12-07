@@ -100,15 +100,16 @@ em { font-style: normal; }                 /* sin itálicas decorativas: énfasi
 .mobile-menu {
   position: fixed; inset: 0; z-index: 70; background: var(--brand); color: var(--ivory);
   display: flex; flex-direction: column; padding: 0 var(--gutter) var(--s-7);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; /* pantallas bajas: el menú se desplaza */
   clip-path: inset(0 0 100% 0); visibility: hidden;
   transition: clip-path .7s var(--ease-in-out), visibility 0s .7s;
 }
 .mobile-menu.open { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .7s var(--ease-in-out); }
-.mobile-menu .top { display: flex; justify-content: space-between; align-items: center; height: var(--header-h); }
+.mobile-menu .top { flex: none; position: sticky; top: 0; z-index: 1; background: var(--brand); display: flex; justify-content: space-between; align-items: center; height: var(--header-h); }
 .mobile-menu .top .wordmark { color: var(--ivory); }
 .mobile-menu nav { margin-top: auto; display: flex; flex-direction: column; }
 .mobile-menu nav a {
-  font-family: var(--font-display); font-weight: 600; letter-spacing: -.04em; font-size: clamp(1.9rem, 5.2vw, 4.6rem); line-height: 1.02; padding-block: .2rem;
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -.04em; font-size: clamp(1.9rem, min(5.2vw, 6.2vh), 4.6rem); line-height: 1.02; padding-block: .2rem;
   text-decoration: none; display: flex; align-items: baseline; gap: 1rem; transition: color var(--t-micro);
 }
 .mobile-menu nav a small { font-family: var(--font-ui); font-size: .8rem; letter-spacing: 0; font-weight: 500; opacity: .6; }
