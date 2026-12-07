@@ -101,9 +101,9 @@ addEventListener('resize', () => {
   });
 });
 document.fonts?.ready.then(() => { measure(); update(); headerCtl.update(); });
-// Si se abre la Experiencia BLASI o el menú (pantalla completa), la escena 3D deja de dibujarse.
+// Si se abre la Experiencia BLASI, BLASI PLAY o el menú (pantalla completa), la escena 3D deja de dibujarse.
 new MutationObserver(() => {
-  const next = html.classList.contains('xp-lock') || Boolean(document.querySelector('.mobile-menu.open'));
+  const next = html.classList.contains('xp-lock') || html.classList.contains('play-lock') || Boolean(document.querySelector('.mobile-menu.open'));
   if (next !== overlay) { overlay = next; schedule(); update(); }
 }).observe(html, { attributes: true, attributeFilter: ['class'], subtree: true });
 

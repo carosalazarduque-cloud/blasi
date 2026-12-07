@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/commerce.css">
-<link rel="stylesheet" href="styles/home.css">
+<link rel="stylesheet" href="styles/home.css"><link rel="stylesheet" href="styles/play.css" data-play-css media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles/play.css"></noscript>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -105,6 +105,22 @@
           <p class="muted small reveal"><span class="ph-badge">Categorías por confirmar con el catálogo real</span></p>
         </div>
         <ol class="cat-list" data-categories data-cursor-plain role="list"></ol>
+      </div>
+    </section>
+
+    <section class="play-band" aria-labelledby="play-band-title">
+      <div class="wrap">
+        <div>
+          <p class="play-kicker"><span class="label">BLASI PLAY</span><span class="play-chip" data-play-when="campaign" hidden>15 DAYS OF CHAOS</span></p>
+          <h2 id="play-band-title" class="play-band-title">Refranes que nadie pidió.</h2>
+          <p class="play-band-sub">Sabiduría popular, pero con gloss.</p>
+        </div>
+        <div class="play-band-side">
+          <p class="play-band-q">¿Quién dijo que comprar maquillaje tenía que ser aburrido?</p>
+          <p data-play-when="campaign" hidden>Nosotras te ponemos a jugar y te premiamos por hacerlo. Claramente, no somos una tienda normal.</p>
+          <button class="bp-btn" type="button" data-open-play="home-band">A VER, MUY SABIA PUES ↗</button>
+          <p class="play-slogan" data-play-when="campaign" hidden>El caos es permanente. Los descuentos no.</p>
+        </div>
       </div>
     </section>
 

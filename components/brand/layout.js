@@ -19,7 +19,7 @@ const ICON = {
 };
 
 // Menú completo (pantalla borgoña). V3: nombre BLASI + etiqueta funcional visible.
-const MENU = [NAV.home, NAV.shop, NAV.newIn, NAV.about, NAV.contact, NAV.faq, NAV.cart];
+const MENU = [NAV.home, NAV.shop, NAV.newIn, NAV.play, NAV.about, NAV.contact, NAV.faq, NAV.cart];
 /** Enlace con nombre creativo y su función real (el lector de pantalla oye ambas). */
 const navPill = (n) => `<a class="pill pill--nav" href="${n.href}"${currentPage(n.href) ? ' aria-current="page"' : ''}><span class="pill-k">${n.label}</span>${n.title}</a>`;
 
@@ -92,7 +92,7 @@ function footerHTML() {
         </div>
         <div><h3>${NAV.shop.title} · ${NAV.shop.label}</h3><ul><li><a href="shop.html">Todo</a></li>${['labiales', 'bases', 'sombras', 'pestaninas', 'skincare'].map((id) => { const c = categoryById(id); return `<li><a href="shop.html?cat=${id}">${c.title.charAt(0) + c.title.slice(1).toLowerCase()} <span class="muted">· ${c.label}</span></a></li>`; }).join('')}</ul></div>
         <div><h3>Ayuda</h3><ul><li><a href="envios.html">Envíos</a></li><li><a href="devoluciones.html">Devoluciones</a></li><li><a href="faq.html">${NAV.faq.title} <span class="muted">· ${NAV.faq.label}</span></a></li><li><a href="contacto.html">${NAV.contact.title} <span class="muted">· ${NAV.contact.label}</span></a></li></ul></div>
-        <div><h3>BLASI</h3><ul><li><a href="nosotros.html">${NAV.about.title} <span class="muted">· ${NAV.about.label}</span></a></li>${social}</ul></div>
+        <div><h3>BLASI</h3><ul><li><a href="nosotros.html">${NAV.about.title} <span class="muted">· ${NAV.about.label}</span></a></li><li><a href="${NAV.play.href}">${NAV.play.title} <span class="muted">· Juego</span></a></li>${social}</ul></div>
       </div>
       <div class="footer-mark" aria-hidden="true">BLASI</div>
       <div class="footer-legal">
@@ -327,3 +327,15 @@ if (!reducedMotion) {
   });
   addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('in'); veil.classList.add('out'); } });
 }
+
+/* ---------------- BLASI PLAY ----------------
+   El juego se descarga solo cuando alguien lo abre ([data-open-play]). El pop-up de campaña es un
+   módulo pequeño que se programa después de que la página cargó y no corre fuera de la campaña. */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-open-play]');
+  if (!b) return;
+  e.preventDefault();
+  if (menu.classList.contains('open')) setMenu(false);
+  import('../play/game.js').then((m) => m.openGame({ origin: b.dataset.openPlay || 'link' })).catch(() => { location.href = 'play.html'; });
+});
+import('../play/popup.js').catch(() => { /* sin pop-up: el sitio sigue igual */ });
