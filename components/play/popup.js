@@ -1,7 +1,7 @@
 // BLASI PLAY — pop-up de bienvenida de la campaña (solo tipografía y color, sin imágenes).
 // Reglas (BLASI_PLAY_Actualizado.md §3):
 //  · Solo durante la campaña (campaignState().popup). Nunca en carrito ni checkout.
-//  · Aparece cuando la interfaz ya está lista (tras load + tiempo ocioso), sin bloquear el render.
+//  · Aparece apenas abre la página (en cuanto sus estilos están listos), sin bloquear el render.
 //  · Máximo una vez por sesión; si se descarta, no vuelve a salir solo en esta campaña y navegador.
 //  · Cierra con X, Escape, clic fuera y «Ahora no, preciosa.»; devuelve el foco y no toca el scroll.
 //  · Si hay otro panel abierto (menú, búsqueda, carrito, Experiencia BLASI) espera a que se cierre.
@@ -101,20 +101,31 @@ function track(name, data = {}) {
   window.dispatchEvent(new CustomEvent('blasi:play', { detail }));
 }
 
-/** Programa el pop-up cuando la página ya cargó y el navegador está libre. */
+/** Muestra el pop-up apenas se abre la página (pedido por Carolina): solo espera a que estén listos sus
+ *  estilos y, como máximo 300 ms, la tipografía, para que no aparezca sin formato. No bloquea el render. */
 export function schedulePopup() {
   if (!shouldShowPopup()) return;
-  ensureStyles();
-  const delay = document.body.classList.contains('home') ? 2600 : 1800; // la home deja respirar al hero 3D
-  const go = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(show, { timeout: 2000 }) : show()), delay);
-  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  const fonts = document.fonts?.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 300))]) : null;
+  Promise.all([ensureStyles(), fonts]).then(() => requestAnimationFrame(show));
 }
 
+/** Carga play.css si hace falta y resuelve cuando ya se aplica (en la home viene precargado sin bloquear). */
 function ensureStyles() {
-  if (document.querySelector('link[data-play-css]')) return;
-  const l = document.createElement('link');
-  l.rel = 'stylesheet'; l.href = new URL('../../styles/play.css', import.meta.url).href; l.dataset.playCss = '';
-  document.head.append(l);
+  let l = document.querySelector('link[data-play-css]');
+  if (!l) {
+    l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = new URL('../../styles/play.css', import.meta.url).href; l.dataset.playCss = '';
+    document.head.append(l);
+  }
+  const ready = () => l.sheet && l.media !== 'print';
+  if (ready()) return Promise.resolve();
+  return new Promise((res) => {
+    const check = () => (ready() ? res() : setTimeout(check, 30));
+    l.addEventListener('load', () => setTimeout(check, 0), { once: true });
+    l.addEventListener('error', res, { once: true });
+    setTimeout(check, 30);
+    setTimeout(res, 2500); // nunca esperar indefinidamente
+  });
 }
 
 // Textos de campaña en cualquier página (p. ej. la banda de la home): solo con recompensas activas.
