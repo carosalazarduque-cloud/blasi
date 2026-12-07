@@ -21,15 +21,24 @@ export function scrubWords(el) {
   };
   wrap(el);
   if (reducedMotion) { words.forEach((w) => w.classList.add('on')); return; }
+  // Una lectura por frame (rAF), solo mientras el bloque está cerca de la pantalla, y solo se tocan las
+  // palabras que cambian de estado (antes: getBoundingClientRect + todas las palabras en cada evento).
+  let shown = 0, raf = 0, near = !('IntersectionObserver' in window);
   const tick = () => {
+    raf = 0;
     const r = el.getBoundingClientRect();
     const p = clamp01((innerHeight * 0.85 - r.top) / (innerHeight * 0.55 + r.height * 0.5));
     const n = Math.round(p * words.length);
-    words.forEach((w, i) => w.classList.toggle('on', i < n));
+    if (n === shown) return;
+    const [a, b, on] = n > shown ? [shown, n, true] : [n, shown, false];
+    for (let i = a; i < b; i++) words[i].classList.toggle('on', on);
+    shown = n;
   };
-  addEventListener('scroll', tick, { passive: true });
-  addEventListener('resize', tick);
-  tick();
+  const schedule = () => { if (near && !raf) raf = requestAnimationFrame(tick); };
+  if (!near) new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) schedule(); }, { rootMargin: '25% 0px' }).observe(el);
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  schedule();
 }
 
 export const scrubAll = (root = document) => root.querySelectorAll('[data-scrub]').forEach(scrubWords);

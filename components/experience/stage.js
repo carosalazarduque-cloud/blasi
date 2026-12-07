@@ -11,6 +11,27 @@
 //    gana tamaño y fluidez, gira y tiembla con la velocidad del scroll; luego el Manifiesto la cubre.
 // Three.js (MIT) por import map. Sin código, modelos ni texturas de terceros.
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ---- Perfiles de calidad ----
+   detail: subdivisiones de la esfera (indexada: ~10·detail² vértices únicos)
+   samples: MSAA del render target · maxDpr: tope de densidad · paint: pintura de pigmento del cursor */
+const TIERS = [
+  { name: 'low',    detail: 40, samples: 0, maxDpr: 1,    paint: false },
+  { name: 'medium', detail: 56, samples: 2, maxDpr: 1.25, paint: true },
+  { name: 'high',   detail: 96, samples: 4, maxDpr: 1.5,  paint: true },
+];
+/** Perfil inicial según el dispositivo; luego se ajusta con el tiempo real de cada frame. */
+function initialTier(renderer, isMobile) {
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase();
+  if (/swiftshader|llvmpipe|software|basic render/.test(gpu)) return 0;      // sin GPU real
+  const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
+  const saveData = navigator.connection?.saveData;
+  if (saveData || cores <= 4 || mem <= 3) return isMobile ? 0 : 1;
+  return isMobile ? 1 : 2;
+}
 
 const BRAND = '#641D35';
 const IVORY = '#F4EFE6';
@@ -73,7 +94,7 @@ uniform sampler2D uScene, uPaint;
 uniform vec2 uRes;       // px del drawing buffer
 uniform vec4 uRect;      // x, y (origen abajo-izquierda), w, h en px
 uniform float uRadius;   // radio de esquina (px)
-uniform float uTime, uDistort, uVignette;
+uniform float uTime, uDistort, uVignette, uPaintOn;
 uniform vec3 uVeil;      // color del velo de pigmento (lineal)
 uniform vec3 uBg;        // borgoña de marca (lineal): se fija exacto para que no haya costura con el CSS
 float sdRoundRect(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -85,7 +106,7 @@ void main(){
   float mask = 1.0 - smoothstep(-0.75, 0.75, sd);
   if (mask <= 0.0) { gl_FragColor = vec4(0.0); return; }
 
-  vec4 paint = texture2D(uPaint, vUv);
+  vec4 paint = texture2D(uPaint, vUv) * uPaintOn;
   vec2 off = paint.xy / uRes * uDistort;
   float ca = clamp(length(paint.xy) * 0.015, 0.0, 0.6);
   vec3 col;
@@ -198,7 +219,7 @@ diffuseColor.rgb = mix(uColA, uColB, smoothstep(-0.6, 0.9, vFlow));
 diffuseColor.rgb = mix(diffuseColor.rgb, uColCase, vCase * smoothstep(0.55, 1.0, uMorph));`;
 
 /* ---------------------------------------------------------------- Stage */
-export function createStage(canvasHost, { reducedMotion = false, isMobile = false } = {}) {
+export function createStage(canvasHost, { reducedMotion = false, isMobile = false, forceTier = null, onFrame = null, onContextLost = null, onContextRestored = null } = {}) {
   const probe = document.createElement('canvas');
   if (!probe.getContext('webgl2')) return null;
 
@@ -212,6 +233,9 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
   canvasHost.appendChild(canvas);
 
   const floatOK = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+  const forced = TIERS.findIndex((t) => t.name === forceTier); // prueba manual: ?calidad=low|medium|high
+  let tierIdx = forced >= 0 ? forced : initialTier(renderer, isMobile);
+  let tier = TIERS[tierIdx];
 
 
   /* ---- Escena ---- */
@@ -245,19 +269,30 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
       .replace('#include <common>', `#include <common>\n${DROP_FRAG_HEAD}`)
       .replace('#include <color_fragment>', DROP_FRAG_COLOR);
   };
-  // Esfera unitaria muy subdividida: la forma la da el shader (position === normal).
-  const dropGeo = new THREE.IcosahedronGeometry(1, isMobile ? 48 : 96);
+  // Esfera unitaria subdividida: la forma la da el shader (position === normal).
+  // IcosahedronGeometry no está indexada (cada triángulo repite sus vértices: con detail 96 eran
+  // 553 000 vértices, y cada uno evalúa el campo de flujo tres veces). Al fusionar los vértices
+  // compartidos la GPU reutiliza el resultado del vertex shader: misma forma, ~6× menos trabajo.
+  const sphere = (detail) => {
+    const geo = new THREE.IcosahedronGeometry(1, detail);
+    geo.deleteAttribute('uv');
+    const merged = mergeVertices(geo, 1e-5);
+    geo.dispose();
+    return merged;
+  };
+  let dropGeo = sphere(tier.detail);
   const drop = new THREE.Mesh(dropGeo, dropMat);
   drop.frustumCulled = false;
   scene.add(drop);
 
   /* ---- Render targets ---- */
   let W = 1, H = 1, dpr = 1;
-  const sceneRT = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace, depthBuffer: true });
+  const makeSceneRT = (samples) => new THREE.WebGLRenderTarget(1, 1, { samples, type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace, depthBuffer: true });
+  let sceneRT = makeSceneRT(tier.samples);
   const paintOpts = { type: floatOK ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
   let paintA = new THREE.WebGLRenderTarget(1, 1, paintOpts);
   let paintB = new THREE.WebGLRenderTarget(1, 1, paintOpts);
-  const paintEnabled = floatOK && !reducedMotion;
+  let paintEnabled = floatOK && !reducedMotion && tier.paint;
 
   const tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -274,7 +309,7 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
   const compMat = new THREE.ShaderMaterial({
     vertexShader: FULLSCREEN_VERT, fragmentShader: COMPOSITE_FRAG, depthTest: false, depthWrite: false, toneMapped: true,
     uniforms: { uScene: { value: sceneRT.texture }, uPaint: { value: paintA.texture }, uRes: { value: new THREE.Vector2() },
-      uRect: { value: new THREE.Vector4() }, uRadius: { value: 24 }, uTime: { value: 0 }, uDistort: { value: paintEnabled ? 1.6 : 0 }, uVignette: { value: 1 },
+      uRect: { value: new THREE.Vector4() }, uRadius: { value: 24 }, uTime: { value: 0 }, uDistort: { value: 1.6 }, uVignette: { value: 1 }, uPaintOn: { value: paintEnabled ? 1 : 0 },
       uVeil: { value: new THREE.Vector3(veil.r, veil.g, veil.b) },
       uBg: { value: new THREE.Vector3(scene.background.r, scene.background.g, scene.background.b) } },
   });
@@ -282,8 +317,9 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
 
   function resize() {
     W = canvasHost.clientWidth; H = canvasHost.clientHeight;
-    // DPR ≤ 1.5 (≤ 1.25 móvil) y tope de 2560×1440 píxeles
-    const maxDpr = isMobile ? 1.25 : 1.5;
+    if (W === 0 || H === 0) return;
+    // DPR según el perfil (≤ 1.5) y tope de 2560×1440 píxeles
+    const maxDpr = Math.min(tier.maxDpr, isMobile ? 1.25 : 1.5);
     dpr = Math.min(devicePixelRatio || 1, maxDpr, Math.sqrt((2560 * 1440) / (W * H)));
     dpr *= quality;
     renderer.setPixelRatio(dpr);
@@ -298,6 +334,21 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
   }
   let quality = 1;
   resize();
+
+  /** Cambia de perfil en caliente (geometría, MSAA, pintura) sin reconstruir la escena. */
+  function applyTier(i) {
+    tierIdx = i; tier = TIERS[i];
+    const oldGeo = dropGeo; dropGeo = sphere(tier.detail); drop.geometry = dropGeo; oldGeo.dispose();
+    if (sceneRT.samples !== tier.samples) {
+      const old = sceneRT; sceneRT = makeSceneRT(tier.samples); compMat.uniforms.uScene.value = sceneRT.texture; old.dispose();
+    }
+    paintEnabled = floatOK && !reducedMotion && tier.paint;
+    compMat.uniforms.uPaintOn.value = paintEnabled ? 1 : 0;
+    quality = 1; resize();
+    html.dataset.stageTier = tier.name;
+  }
+  const html = document.documentElement;
+  html.dataset.stageTier = tier.name;
 
 
   /* ---- Entrada ---- */
@@ -430,7 +481,7 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
   }
 
   /* ---- Bucle ---- */
-  let raf = 0, last = performance.now(), running = true, slow = 0;
+  let raf = 0, last = performance.now(), running = true, lost = false;
   function frame(dt) {
     time += dt;
     smoothState.dolly += (state.dolly - smoothState.dolly) * damp(dt, 6);
@@ -465,25 +516,66 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
     renderer.render(compScene, orthoCam);
   }
 
-  function tick(now) {
-    raf = 0;
-    if (!running) return;
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    // calidad adaptativa: si van 45 frames lentos seguidos, baja la resolución un 15 %
-    if (dt > 1 / 40) { if (++slow > 45 && quality > 0.6) { quality *= 0.85; resize(); slow = 0; } } else slow = Math.max(0, slow - 1);
-    if (state.visible && !document.hidden) frame(dt);
-    if (!reducedMotion) raf = requestAnimationFrame(tick);
+  // Calidad adaptativa con el tiempo real de los frames (ventanas de 90 frames):
+  //  · lento (media > 22 ms, < ~45 fps): primero baja la resolución, luego el perfil
+  //  · muy holgado (< 12 ms) durante varias ventanas: sube un perfil, hasta el inicial como máximo
+  const startTier = tierIdx;
+  let winT = 0, winN = 0, fastWins = 0, settle = 0;
+  function adapt(dtMs) {
+    if (forced >= 0) return;                         // perfil fijado a mano: no se adapta
+    if (settle > 0) { settle--; return; }           // tras un cambio, deja que se estabilice
+    if (dtMs > 100) return;                          // pestaña recién reactivada: no cuenta
+    winT += dtMs; winN++;
+    if (winN < 90) return;
+    const avg = winT / winN; winT = 0; winN = 0;
+    if (avg > 22) {
+      fastWins = 0;
+      if (quality > 0.75) { quality *= 0.85; resize(); }
+      else if (tierIdx > 0) applyTier(tierIdx - 1);
+      settle = 30;
+    } else if (avg < 12 && tierIdx < startTier) {
+      if (++fastWins >= 4) { fastWins = 0; applyTier(tierIdx + 1); settle = 30; }
+    } else fastWins = 0;
   }
-  function start() { if (!raf && running) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+  function tick(now) {
+    raf = -1;                          // "en curso": start() no programa un segundo bucle
+    if (!running || lost) { raf = 0; return; }
+    const dtMs = now - last;
+    const dt = Math.min(dtMs / 1000, 0.05);
+    last = now;
+    onFrame?.();                       // la página fija rect/organize con el scroll de ESTE frame
+    if (!state.visible || document.hidden) { raf = 0; return; } // fuera de vista: el bucle se detiene por completo
+    frame(dt);
+    adapt(dtMs);
+    raf = requestAnimationFrame(tick);
+  }
+  // Con movimiento reducido no hay bucle: se dibuja una vez cuando algo cambia.
+  let pending = 0;
+  function requestStill() { if (!pending && !lost) pending = requestAnimationFrame(() => { pending = 0; if (state.visible) frame(0); }); }
+  function start() {
+    if (reducedMotion) { requestStill(); return; }
+    if (!raf && running && !lost && state.visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
   const onVis = () => { if (!document.hidden) start(); };
   document.addEventListener('visibilitychange', onVis);
-  const ro = new ResizeObserver(() => { resize(); if (reducedMotion) frame(0); });
+  let rw = 0, rh = 0;
+  const ro = new ResizeObserver(() => {
+    if (canvasHost.clientWidth === rw && canvasHost.clientHeight === rh) return;
+    rw = canvasHost.clientWidth; rh = canvasHost.clientHeight;
+    resize(); if (reducedMotion) requestStill();
+  });
   ro.observe(canvasHost);
+
+  // Pérdida y recuperación del contexto WebGL (GPU reiniciada, memoria, pestaña en segundo plano en iOS)
+  let contextWasLost = false;
+  const onLost = (e) => { e.preventDefault(); lost = true; contextWasLost = true; if (raf > 0) cancelAnimationFrame(raf); raf = 0; onContextLost?.(); };
+  const onRestored = () => { lost = false; onContextRestored?.(); };
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
 
   if (reducedMotion) time = 2.0; // pose estática con algo de forma
   start();
-  if (reducedMotion) frame(0);
 
   return {
     /** Actualiza la coreografía. rect en px CSS del viewport. */
@@ -499,16 +591,24 @@ export function createStage(canvasHost, { reducedMotion = false, isMobile = fals
         state.organize = organize;
       }
       if (visible !== undefined) { const was = state.visible; state.visible = visible; if (visible && !was) start(); }
-      if (reducedMotion) { smoothState.dolly = state.dolly; smoothState.organize = state.organize; smoothState.shiftY = state.shiftY; smoothState.shiftX = state.shiftX; frame(0); }
+      if (reducedMotion) { smoothState.dolly = state.dolly; smoothState.organize = state.organize; smoothState.shiftY = state.shiftY; smoothState.shiftX = state.shiftX; requestStill(); }
     },
+    /** true mientras el bucle de render está activo (la página no necesita su propio rAF). */
+    get running() { return raf !== 0; },
+    get tier() { return tier.name; },
     dispose() {
-      running = false; cancelAnimationFrame(raf); ro.disconnect();
+      running = false; if (raf > 0) cancelAnimationFrame(raf); cancelAnimationFrame(pending); raf = 0; ro.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
       removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onDown); document.removeEventListener('pointerleave', onLeave);
       document.removeEventListener('visibilitychange', onVis);
-      [sceneRT, paintA, paintB].forEach((t) => t.dispose());
-      [dropGeo, tri].forEach((g) => g.dispose());
-      dropMat.dispose(); paintMat.dispose(); compMat.dispose();
-      env.dispose(); pmrem.dispose(); renderer.dispose(); canvas.remove();
+      // tras perder el contexto, los recursos GL ya no existen: solo se retira el canvas
+      if (!contextWasLost) {
+        [sceneRT, paintA, paintB].forEach((t) => t.dispose());
+        [dropGeo, tri].forEach((g) => g.dispose());
+        dropMat.dispose(); paintMat.dispose(); compMat.dispose();
+        env.dispose(); pmrem.dispose(); renderer.dispose();
+      }
+      canvas.remove();
     },
   };
 }

@@ -54,13 +54,28 @@ em { font-style: normal; }                 /* sin itálicas decorativas: énfasi
 .brand-bg .wordmark, .on-brand.wordmark { color: var(--ivory); }
 
 /* ---------- Header ---------- */
-.site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: transform var(--t-med) var(--ease-out), background var(--t-med), color var(--t-med); }
+/* Un solo controlador (layout.js) escribe estas clases. Color, fondo, línea y wordmark cambian juntos
+   con la misma curva para que no haya saltos: on-brand = texto marfil sobre la escena borgoña. */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  background-color: transparent; box-shadow: 0 1px 0 transparent;
+  transition: transform var(--t-med) var(--ease-out), background-color var(--t-hdr) ease, box-shadow var(--t-hdr) ease, color var(--t-hdr) ease;
+  --t-hdr: .35s;
+}
+.site-header .wordmark { transition: color var(--t-hdr) ease; }
+@media (prefers-reduced-motion: reduce) { .site-header { --t-hdr: 0s; } }
 .site-header .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); height: var(--header-h); }
-.site-header.is-solid { background: var(--ivory); box-shadow: 0 1px 0 var(--line); }
+.site-header.is-solid { background-color: var(--ivory); box-shadow: 0 1px 0 var(--line); }
 .site-header.is-hidden { transform: translateY(-100%); }
 .site-header.on-brand { color: var(--ivory); }
 .site-header.on-brand .wordmark { color: var(--ivory); }
-.site-header.on-brand.is-solid { background: var(--brand); box-shadow: none; }
+/* sobre la escena borgoña el botón borgoña del carrito se invierte a marfil (antes desaparecía en el fondo) */
+.site-header .pill--brand { transition: background-color var(--t-hdr) ease, color var(--t-hdr) ease, box-shadow var(--t-micro); }
+.site-header.on-brand .pill--brand { background-color: var(--ivory); color: var(--brand); }
+.site-header.on-brand .pill--brand:hover { background-color: var(--white); }
+.site-header .cart-count { transition: background-color var(--t-hdr) ease, color var(--t-hdr) ease; }
+.site-header.on-brand .cart-count { background: var(--brand); color: var(--ivory); }
+.site-header.on-brand.is-solid { background-color: var(--brand); box-shadow: 0 1px 0 transparent; }
 .header-spacer { height: var(--header-h); }
 .nav-tools { display: flex; align-items: center; gap: .5rem; }
 .pill {

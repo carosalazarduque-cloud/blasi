@@ -122,16 +122,41 @@ export function toast(msg) {
   setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 3200);
 }
 
-/* ---------------- Header: scroll ---------------- */
+/* ---------------- Header: un único controlador ----------------
+   Es el único código que escribe is-solid / is-hidden / on-brand. Lee el scroll una vez por frame
+   (requestAnimationFrame), solo escribe una clase cuando cambia y usa histéresis de dirección, así
+   el header no parpadea al cambiar rápido de dirección ni con el rebote elástico de iOS.
+   Una página puede aportar su "tema" con headerCtl.setTheme((y) => ({ onBrand, solid, allowHide })). */
 export const header = document.querySelector('[data-header]');
-let lastY = scrollY;
-addEventListener('scroll', () => {
-  const y = scrollY;
-  header.classList.toggle('is-solid', y > 20);
-  header.classList.toggle('is-hidden', y > 600 && y > lastY + 2 && !document.body.classList.contains('lock'));
-  if (y < lastY - 2) header.classList.remove('is-hidden');
-  lastY = y;
-}, { passive: true });
+export const headerCtl = (() => {
+  const HIDE_AFTER = 600; // px de scroll antes de permitir ocultarlo
+  const DOWN = 28, UP = 14; // px acumulados en una dirección para ocultar / mostrar
+  let theme = null, raf = 0, lastY = -1, acc = 0, hidden = false;
+  const cur = { 'is-solid': null, 'on-brand': null, 'is-hidden': null };
+  const set = (cls, on) => { if (cur[cls] !== on) { header.classList.toggle(cls, on); cur[cls] = on; } };
+  function update() {
+    raf = 0;
+    const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const y = Math.min(Math.max(0, scrollY), max); // ignora el rebote elástico (scroll negativo o pasado el final)
+    const dy = lastY < 0 ? 0 : y - lastY; lastY = y;
+    const t = { solid: y > 20, onBrand: false, allowHide: true, ...(theme ? theme(y) : null) };
+    if (dy && Math.sign(dy) !== Math.sign(acc)) acc = 0; // cambio de dirección: empieza a contar de nuevo
+    acc += dy;
+    const busy = document.body.classList.contains('lock') || header.contains(document.activeElement);
+    if (!t.allowHide || y < HIDE_AFTER || busy) { hidden = false; acc = 0; }
+    else if (acc > DOWN) hidden = true;
+    else if (acc < -UP) hidden = false;
+    set('on-brand', t.onBrand);
+    set('is-solid', t.solid);
+    set('is-hidden', hidden);
+  }
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  header.addEventListener('focusin', schedule); // con teclado el header siempre se ve
+  update();
+  return { setTheme(fn) { theme = fn; schedule(); }, update: schedule };
+})();
 
 /* ---------------- Diálogos accesibles ---------------- */
 let lastFocus = null;
@@ -267,20 +292,24 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
   const cur = document.querySelector('.cursor');
   const ring = cur.querySelector('.cursor-ring');
   const dot = cur.querySelector('.cursor-dot');
-  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-  addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; cur.classList.remove('is-hidden'); }, { passive: true });
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, craf = 0;
+  addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; cur.classList.remove('is-hidden'); if (!craf) craf = requestAnimationFrame(loop); }, { passive: true });
   document.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('a, button, [data-cursor], input, select, label');
-    cur.classList.toggle('is-link', Boolean(t));
+    // [data-cursor-plain]: el cursor no se convierte en botón flotante (lista de categorías)
+    cur.classList.toggle('is-link', Boolean(t) && !e.target.closest('[data-cursor-plain]'));
     ring.textContent = t?.dataset.cursor || '';
   });
-  (function loop() {
+  // el bucle solo corre mientras el anillo alcanza al puntero; quieto, no gasta frames
+  function loop() {
     rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+    if (Math.abs(x - rx) < 0.1 && Math.abs(y - ry) < 0.1) { rx = x; ry = y; }
     dot.style.transform = `translate(${x}px, ${y}px)`;
     ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    requestAnimationFrame(loop);
-  })();
+    craf = rx === x && ry === y ? 0 : requestAnimationFrame(loop);
+  }
+  loop();
   // posiciona el contenedor en 0,0; los hijos se mueven
 }
 
